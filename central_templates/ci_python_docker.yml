@@ -1,0 +1,25 @@
+name: Python Docker Build
+on:
+  workflow_call:
+    inputs:
+      python_version:
+        required: false
+        type: string
+        default: "3.11"
+
+jobs:
+  python-docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+      - run: pip install -r requirements.txt
+      - uses: aws-actions/amazon-ecr-login@v2
+      - run: |
+          IMAGE_URI=${{ steps.login-ecr.outputs.registry }}/my-app:${{ github.sha }}
+          docker build -t $IMAGE_URI .
+          docker push $IMAGE_URI
+      - name: Set image URI
+        run: echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV

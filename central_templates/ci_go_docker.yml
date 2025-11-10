@@ -1,0 +1,25 @@
+name: Go Docker Build
+on:
+  workflow_call:
+    inputs:
+      go_version:
+        required: false
+        type: string
+        default: "1.21"
+
+jobs:
+  go-docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ inputs.go_version }}
+      - run: go build ./...
+      - uses: aws-actions/amazon-ecr-login@v2
+      - run: |
+          IMAGE_URI=${{ steps.login-ecr.outputs.registry }}/my-app:${{ github.sha }}
+          docker build -t $IMAGE_URI .
+          docker push $IMAGE_URI
+      - name: Set image URI
+        run: echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV

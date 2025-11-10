@@ -1,0 +1,11 @@
+name: CD Router
+on:
+  workflow_call:
+    inputs:
+      deploy_target:
+        required: true
+        type: string
+
+jobs:
+  route-cd:
+    uses: ./.github/workflows/cd_${{ inputs.deploy_target }}.yml

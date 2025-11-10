@@ -1,0 +1,29 @@
+name: Lambda Deploy
+on:
+  workflow_call:
+    inputs:
+      image_uri:
+        required: true
+        type: string
+      function_name:
+        required: false
+        type: string
+        default: "myLambda"
+    secrets:
+      aws_access_key_id:
+        required: true
+      aws_secret_access_key:
+        required: true
+      aws_region:
+        required: true
+
+jobs:
+  lambda-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.aws_access_key_id }}
+          aws-secret-access-key: ${{ secrets.aws_secret_access_key }}
+          aws-region: ${{ secrets.aws_region }}
+      - run: aws lambda update-function-code --function-name ${{ inputs.function_name }} --image-uri ${{ inputs.image_uri }}

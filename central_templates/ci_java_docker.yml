@@ -1,0 +1,25 @@
+name: Java Docker Build
+on:
+  workflow_call:
+    inputs:
+      java_version:
+        required: false
+        type: string
+        default: "17"
+
+jobs:
+  java-docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: ${{ inputs.java_version }}
+      - run: mvn clean package
+      - uses: aws-actions/amazon-ecr-login@v2
+      - run: |
+          IMAGE_URI=${{ steps.login-ecr.outputs.registry }}/my-app:${{ github.sha }}
+          docker build -t $IMAGE_URI .
+          docker push $IMAGE_URI
+      - name: Set image URI
+        run: echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV

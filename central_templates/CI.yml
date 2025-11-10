@@ -1,0 +1,14 @@
+name: CI Router
+on:
+  workflow_call:
+    inputs:
+      language:
+        required: true
+        type: string
+      build_type:
+        required: true
+        type: string
+
+jobs:
+  route-ci:
+    uses: ./.github/workflows/ci_${{ inputs.language }}_${{ inputs.build_type }}.yml
